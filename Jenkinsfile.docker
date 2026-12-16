@@ -59,6 +59,7 @@ pipeline {
             steps {
                 sh 'docker compose up -d --build --wait --wait-timeout 300'
                 sh 'docker compose ps'
+                sh 'docker ps --filter label=com.docker.compose.project=gestion-projets-docker'
                 sh 'curl --fail --silent http://127.0.0.1:8282/api/entreprise/all'
                 sh 'python3 scripts/verifier-docker.py'
             }
