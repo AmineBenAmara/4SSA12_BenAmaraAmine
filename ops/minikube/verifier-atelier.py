@@ -20,7 +20,10 @@ def run(args, filename=None, timeout=300, allowed=(0,)):
     log.append(result.stdout)
     if filename:
         (proofs / filename).write_text(result.stdout)
-    print(result.stdout, end='', flush=True)
+    if filename and filename.endswith('.json'):
+        print('Donnees JSON enregistrees : ' + filename, flush=True)
+    else:
+        print(result.stdout, end='', flush=True)
     (proofs / 'atelier7-commandes.log').write_text('\n'.join(log))
     if result.returncode not in allowed:
         raise RuntimeError(f'Commande interrompue avec code {result.returncode}')
@@ -28,9 +31,9 @@ def run(args, filename=None, timeout=300, allowed=(0,)):
 
 
 run(['minikube', 'status'], 'minikube-status.txt')
+run(kubectl + ['wait', '--for=condition=Ready', 'node/minikube', '--timeout=180s'])
 run(kubectl + ['get', 'nodes', '-o', 'wide'], 'nodes.txt')
 run(kubectl + ['cluster-info'], 'cluster-info.txt')
-run(kubectl + ['wait', '--for=condition=Ready', 'node/minikube', '--timeout=180s'])
 run(kubectl + ['wait', '--for=condition=Ready', 'pod', '--all', '-n', 'kube-system', '--timeout=180s'])
 run(kubectl + ['get', 'pods', '-n', 'kube-system', '-o', 'wide'], 'kube-system.txt')
 node = json.loads(run(kubectl + ['get', 'node', 'minikube', '-o', 'json'], 'node.json').stdout)
