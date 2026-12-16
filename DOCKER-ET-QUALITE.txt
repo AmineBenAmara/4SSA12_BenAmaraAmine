@@ -1,6 +1,6 @@
 ATELIER DOCKER - GESTION DES PROJETS
 
-Le code du projet Spring/Angular vient du fork GitHub AmineBenAmara/DevOps-AppGestionDesProjets.
+Le code du projet Spring/Angular vient du fork GitHub AmineBenAmara/4SSA12_BenAmaraAmine.
 Branche de travail : codex/docker-sonarqube.
 
 1. Integration continue
@@ -15,6 +15,8 @@ Le credential Jenkins dockerhub doit contenir le compte amineba777 et son jeton 
 Le jeton reste dans le coffre Jenkins. Il ne doit jamais etre ajoute a Git.
 Dans Build with Parameters, activer PUBLISH_DOCKERHUB pour publier.
 Les images publiees portent les tags amineba777/studentmang-app:NUMERO_BUILD et :latest.
+Le meme contenu est aussi publie sous le nom final impose par l'enonce :
+amineba777/benamaraamine_4ssa12_gestionprojets:NUMERO_BUILD et :latest.
 La publication est active par defaut apres verification du compte et du premier push.
 On peut la desactiver dans Build with Parameters pour effectuer un build uniquement local.
 Le jeton actuel vient du coffre Docker Desktop ; s'il est revoque lors d'une deconnexion,
@@ -51,14 +53,13 @@ Ce script demarre WSL et les services, puis actualise le webhook GitHub si le li
 du tunnel temporaire Cloudflare a change. Le compte GitHub existant doit rester connecte
 dans Git Credential Manager pour permettre cette actualisation.
 
-6. Suite SonarQube
-Le job Pipeline-SonarQube et Jenkinsfile.sonar sont prepares :
+6. SonarQube
+Le job Pipeline-SonarQube et Jenkinsfile.sonar sont configures :
 GIT > Build > Tests > SonarQube > Quality Gate > Package.
 Trois tests backend ont reussi avec une base H2 de test et un rapport JaCoCo.
 Le serveur local et le scanner SonarScanner sont configures dans Jenkins.
-Avant une premiere analyse : effectuer la premiere connexion SonarQube,
-choisir son mot de passe prive, creer un jeton d'analyse et le credential
-Jenkins sonarqube-token (jeton d'analyse limite au projet, expiration 90 jours).
+La premiere connexion et la configuration du credential Jenkins sonarqube-token
+ont ete realisees. Le jeton est limite au projet et expire le 7 mars 2027.
 La notification administrative n'est pas necessaire : scripts/attendre-sonar.py
 interroge l'API SonarQube avec ce meme jeton jusqu'a la fin de l'analyse.
 Le stage Quality Gate echoue si le resultat n'est pas OK ou apres 10 minutes.
@@ -68,7 +69,7 @@ pour joindre Jenkins sur la boucle locale. Les volumes SonarQube sont conserves.
 La base H2 embarquee de SonarQube correspond ici a l'atelier local.
 Analyse reelle verifiee : Pipeline-SonarQube, build 2, SUCCESS le 7 decembre 2026.
 Les six stages sont SUCCESS ; 3 tests reussis et JAR archive apres le gate OK.
-Resultats initiaux : 0 bugs, 12 vulnerabilites, 0 code smells, couverture 25,7 %, 
+Resultats initiaux : 0 bugs, 12 vulnerabilites, 0 code smells, couverture 25,7 %,
 duplication 0,0 %, dette technique 0 minute (metriques de maintenabilite).
 Il s'agit de la premiere analyse : les mesures sur le nouveau code ne sont pas
 encore evaluees. Le gate OK ne signifie pas que les 12 alertes sont corrigees.
@@ -82,3 +83,7 @@ Il utilise son propre moteur. Le moteur Ubuntu actuellement utilise par Jenkins
 conserve les images, les conteneurs et les volumes de cet atelier.
 L'integration automatique de Desktop dans Ubuntu est desactivee pour eviter
 que le client Docker de Jenkins change de moteur pendant l'atelier.
+
+8. Suite du cours
+KUBERNETES-ET-MONITORING.txt decrit l'atelier 7 Minikube et la supervision
+Prometheus/Grafana, avec les commandes, ports et fichiers de configuration.

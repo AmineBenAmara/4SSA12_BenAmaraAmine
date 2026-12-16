@@ -55,7 +55,14 @@ Le CRON de MonPremierJob reste desactive.
 
 7. Expliquer Git et GitHub
 Le depot de la prof a ete fork dans le compte AmineBenAmara.
-origin pointe vers https://github.com/AmineBenAmara/DevOps-AppGestionDesProjets.git.
+origin pointe vers https://github.com/AmineBenAmara/4SSA12_BenAmaraAmine.git.
 git add selectionne les fichiers ; git commit enregistre une revision locale ;
 git push envoie les commits de la branche sur GitHub.
 Le code de la pipeline est versionne et Jenkins recupere ce meme code via SCM.
+
+8. Suite Kubernetes et monitoring
+Le depot a ete renomme en 4SSA12_BenAmaraAmine conformement a l'enonce.
+Lire KUBERNETES-ET-MONITORING.txt pour l'atelier 7 et les commandes Minikube.
+Prometheus collecte les metriques internes Spring Boot sur le port 9091.
+Grafana presente disponibilite, HTTP, JVM et MySQL sur http://localhost:3000/.
+Le stage Monitoring continu de ProjetSpring-Docker verifie cette integration.

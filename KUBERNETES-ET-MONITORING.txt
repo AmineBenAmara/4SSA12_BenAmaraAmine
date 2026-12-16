@@ -1,0 +1,80 @@
+SUITE DU COURS DEVOPS - KUBERNETES ET MONITORING
+
+1. Depot conforme a l'enonce
+https://github.com/AmineBenAmara/4SSA12_BenAmaraAmine
+Le depot existant a ete renomme ; son historique et les cles de lecture Jenkins
+ont ete conserves. La branche de travail est codex/docker-sonarqube.
+L'image finale porte le nom amineba777/benamaraamine_4ssa12_gestionprojets.
+L'image studentmang-app est aussi conservee pour le TP Docker specifique.
+
+2. Atelier 7 : architecture Minikube
+Les outils sont installes dans Ubuntu 22.04 sous WSL 2 :
+minikube v1.39.0 et kubectl v1.37.0, telechargements officiels verifies SHA256.
+Kubernetes v1.37.0 est la version par defaut de cette version Minikube.
+Les versions peuvent differer des captures du PDF ; les etapes restent identiques.
+
+Dans Ubuntu avec le compte aaminee, sans sudo :
+cd /mnt/c/Users/user/Documents/aminedevops/rendu-jenkins/projet
+bash ops/minikube/demarrer.sh
+python3 ops/minikube/verifier-atelier.py
+
+Le demarrage utilise la commande du PDF :
+minikube start --driver=docker --cpus=2 --memory=2048 --disk-size=20g
+
+Commandes a presenter :
+minikube status
+kubectl --context=minikube get nodes -o wide
+kubectl --context=minikube cluster-info
+kubectl --context=minikube get pods -n kube-system
+kubectl --context=minikube describe node minikube
+minikube ssh
+
+Composants a identifier : kube-apiserver, etcd, kube-scheduler,
+kube-controller-manager, kubelet, runtime, kube-proxy et CoreDNS.
+Un seul noeud assure ici le Control Plane et l'execution des Pods.
+Le noeud est un conteneur Docker ; son runtime interne execute les Pods.
+
+Test minimal demande :
+kubectl --context=minikube run test-pod --image=nginx --restart=Never
+kubectl --context=minikube get pods
+kubectl --context=minikube describe pod test-pod
+kubectl --context=minikube delete pod test-pod
+Le script ajoute un label de suivi et verifie l'UID avant le nettoyage.
+Il verifie Running, Ready=True et PodScheduled=True, puis supprime uniquement
+le Pod cree par ce test. Aucun Service ni deploiement de l'application n'est
+necessaire pour cet atelier d'architecture.
+
+Pour arreter le cluster sans le supprimer : minikube stop
+Pour reprendre : bash ops/minikube/demarrer.sh
+
+3. Monitoring continu du projet
+Spring Boot Actuator et Micrometer exportent les metriques sur le port interne
+9091, sans publication de ce port par Docker Compose.
+Prometheus collecte /actuator/prometheus toutes les 15 secondes.
+Grafana utilise la datasource provisionnee prometheus-local et le dashboard
+Projet DevOps - Spring Boot (UID gestion-projets-devops).
+
+Grafana : http://localhost:3000/d/gestion-projets-devops/
+Prometheus : http://localhost:9090/targets
+Application : http://localhost:8282/
+Jenkins : http://localhost:8090/
+SonarQube : http://localhost:9000/
+
+Le tableau de bord comprend 8 panneaux : disponibilite, debit HTTP, latence,
+erreurs 5xx, memoire JVM, CPU, threads JVM et connexions MySQL actives.
+Le login Grafana est admin. Le mot de passe initial est conserve hors Git dans
+/var/lib/jenkins/deploy/monitoring-secrets/grafana-admin-password.
+L'acces anonyme est desactive. Le mot de passe ne doit pas etre partage dans
+un message, une capture ou le depot Git.
+
+Depuis Ubuntu, pour relancer les services de monitoring deja initialises :
+MONITORING_SECRETS_DIR=/var/lib/jenkins/deploy/monitoring-secrets docker compose -f ops/monitoring/compose.yaml up -d --wait
+
+4. Integration Jenkins
+Le job ProjetSpring-Docker compile, construit et publie les images, deploie
+l'application puis execute le stage Monitoring continu.
+scripts/verifier-monitoring.py verifie les cibles UP, les vraies metriques,
+la datasource Grafana, les 8 panneaux et le maintien de l'authentification.
+Son resultat est archive dans backend/target/monitoring-resultats.json.
+Le job Pipeline-SonarQube reste dedie aux tests, a l'analyse et au Quality Gate.
+Les planifications CRON restent desactivees.

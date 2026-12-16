@@ -10,7 +10,7 @@ pipeline {
             steps {
                 git branch: 'main',
                     credentialsId: 'github-projet-spring',
-                    url: 'git@github.com:AmineBenAmara/DevOps-AppGestionDesProjets.git'
+                    url: 'git@github.com:AmineBenAmara/4SSA12_BenAmaraAmine.git'
             }
         }
         stage('Generation du livrable JAR') {

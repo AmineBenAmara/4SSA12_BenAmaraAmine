@@ -11,6 +11,8 @@ pipeline {
         JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'
         PATH = "/opt/aminedevops-tools/maven/bin:${env.PATH}"
         DOCKER_SECRETS_DIR = '/var/lib/jenkins/deploy/docker-secrets'
+        MONITORING_SECRETS_DIR = '/var/lib/jenkins/deploy/monitoring-secrets'
+        FINAL_IMAGE_NAME = 'benamaraamine_4ssa12_gestionprojets'
     }
     stages {
         stage('Recuperation depuis GitHub') {
@@ -42,10 +44,12 @@ pipeline {
                             export DOCKER_CONFIG="$(mktemp -d)"
                             trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
                             printf '%s' "$REGISTRY_TOKEN" | docker login -u "$REGISTRY_USER" --password-stdin
-                            docker tag studentmang-app "$IMAGE_NAMESPACE/studentmang-app:$BUILD_NUMBER"
-                            docker tag studentmang-app "$IMAGE_NAMESPACE/studentmang-app:latest"
-                            docker push "$IMAGE_NAMESPACE/studentmang-app:$BUILD_NUMBER"
-                            docker push "$IMAGE_NAMESPACE/studentmang-app:latest"
+                            for image_name in studentmang-app "$FINAL_IMAGE_NAME"; do
+                                docker tag studentmang-app "$IMAGE_NAMESPACE/$image_name:$BUILD_NUMBER"
+                                docker tag studentmang-app "$IMAGE_NAMESPACE/$image_name:latest"
+                                docker push "$IMAGE_NAMESPACE/$image_name:$BUILD_NUMBER"
+                                docker push "$IMAGE_NAMESPACE/$image_name:latest"
+                            done
                         '''
                     }
                 }
@@ -59,6 +63,12 @@ pipeline {
                 sh 'python3 scripts/verifier-docker.py'
             }
         }
+        stage('Monitoring continu') {
+            steps {
+                sh 'docker compose -f ops/monitoring/compose.yaml up -d --wait --wait-timeout 180'
+                sh 'python3 scripts/verifier-monitoring.py'
+            }
+        }
     }
-    post { success { archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true } }
+    post { success { archiveArtifacts artifacts: 'backend/target/*.jar,backend/target/monitoring-resultats.json', fingerprint: true } }
 }
